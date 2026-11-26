@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>XBOX LAB — Diagnóstico</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1010;--panel:#141d1b;--line:#293a34;--green:#8bdc65;--muted:#aab8b1;--warn:#f0c674}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at top,#183026 0,#0b1010 48%);color:#f1f5f2;font:16px/1.5 Arial,sans-serif}
+main{width:min(100% - 28px,920px);margin:28px auto}
+header,.panel{background:rgba(20,29,27,.96);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:16px}
+.brand{color:var(--green);font-weight:800;letter-spacing:2px;font-size:13px}
+h1{font-size:clamp(28px,5vw,42px);margin:6px 0}
+h2{font-size:19px;margin:0 0 12px}
+p{color:var(--muted);margin:8px 0}
+button{background:var(--green);color:#10200f;border:0;border-radius:10px;padding:14px 20px;font-weight:800;font-size:16px;cursor:pointer}
+button.secondary{background:#26352f;color:#f1f5f2;border:1px solid var(--line)}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.item{background:#0d1512;border:1px solid var(--line);border-radius:12px;padding:13px;min-width:0}
+.label{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.7px}
+.value{font-size:17px;font-weight:700;overflow-wrap:anywhere;margin-top:5px}
+.status{display:inline-block;margin-top:8px;padding:3px 9px;border-radius:30px;background:#26352f;color:var(--green);font-size:12px}
+.status.warn{color:var(--warn)}
+.status.bad{color:#ff9c91}
+#log{white-space:pre-wrap;overflow-wrap:anywhere;background:#080d0b;padding:12px;border-radius:10px;color:#c5d5cb;font:13px/1.5 monospace;max-height:300px;overflow:auto}
+small{color:var(--muted)}
+footer{padding:10px 2px 30px;color:var(--muted);font-size:12px}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="brand">LABORATÓRIO DE COMPATIBILIDADE</div>
+  <h1>XBOX LAB</h1>
+  <p>Diagnóstico do navegador e testes preliminares para pesquisa de emulação.</p>
+  <div class="actions">
+    <button id="scan">Executar diagnóstico</button>
+    <button id="copy" class="secondary" disabled>Copiar relatório</button>
+  </div>
+  <p><small>O site não desbloqueia o console e não acessa diretamente firmware, CPU/GPU físicas ou memória protegida. Ele mede apenas o que o navegador permite observar.</small></p>
+</header>
+
+<section class="panel">
+  <h2>Identificação e recursos</h2>
+  <div class="grid" id="results">
+    <div class="item"><div class="label">Status</div><div class="value">Aguardando teste</div></div>
+  </div>
+</section>
+
+<section class="panel">
+  <h2>Teste preliminar de processamento</h2>
+  <p>Executa operações matemáticas por um intervalo curto. O resultado é comparativo e não equivale a medir a velocidade real de um emulador.</p>
+  <div class="item"><div class="label">Resultado</div><div class="value" id="bench">Ainda não executado</div></div>
+</section>
+
+<section class="panel">
+  <h2>Controle conectado</h2>
+  <p id="gamepad">Pressione um botão do controle e execute novamente o diagnóstico. Alguns navegadores só mostram o controle após interação.</p>
+</section>
+
+<section class="panel">
+  <h2>Relatório técnico</h2>
+  <div id="log">Nenhum diagnóstico realizado.</div>
+</section>
+
+<footer>
+XBOX LAB — versão 0.1 • Diagnóstico local no navegador • Nenhum dado é enviado a um servidor.
+</footer>
+</main>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  let report = [];
+  const yesNo = v => v ? "Disponível" : "Não identificado";
+  function add(label,value,note=""){
+    const card=document.createElement("div");
+    card.className="item";
+    const l=document.createElement("div"); l.className="label"; l.textContent=label;
+    const v=document.createElement("div"); v.className="value"; v.textContent=value;
+    card.append(l,v);
+    if(note){const n=document.createElement("small");n.textContent=note;card.append(n);}
+    $("results").append(card);
+    report.push(label+": "+value+(note?" — "+note:""));
+  }
+  function webglInfo(){
+    try{
+      const c=document.createElement("canvas");
+      const gl=c.getContext("webgl2")||c.getContext("webgl")||c.getContext("experimental-webgl");
+      if(!gl)return "WebGL não disponível";
+      const ext=gl.getExtension("WEBGL_debug_renderer_info");
+      const vendor=ext?gl.getParameter(ext.UNMASKED_VENDOR_WEBGL):gl.getParameter(gl.VENDOR);
+      const renderer=ext?gl.getParameter(ext.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER);
+      return "Disponível — "+vendor+" / "+renderer;
+    }catch(e){return "Teste bloqueado ou indisponível";}
+  }
+  async function benchmark(){
+    const start=performance.now(); let loops=0, x=1.0001;
+    while(performance.now()-start<1200){
+      for(let i=0;i<10000;i++){x=Math.sqrt(x+1.2345)*1.000001;loops++;}
+    }
+    return {loops,ms:Math.round(performance.now()-start)};
+  }
+  async function scan(){
+    $("results").innerHTML=""; report=[];
+    $("bench").textContent="Executando...";
+    const ua=navigator.userAgent||"Não informado";
+    add("User-Agent",ua);
+    add("Plataforma informada",navigator.platform||"Não informada");
+    add("Idioma",navigator.language||"Não informado");
+    add("Núcleos lógicos",navigator.hardwareConcurrency?String(navigator.hardwareConcurrency):"Não informado","Valor declarado pelo navegador; não confirma núcleos físicos.");
+    add("Memória estimada",navigator.deviceMemory?navigator.deviceMemory+" GB":"Não exposta","Quando disponível, é uma estimativa arredondada.");
+    add("WebAssembly",yesNo(typeof WebAssembly!=="undefined"));
+    add("WebGL",webglInfo(),"O identificador gráfico pode ser ocultado pelo navegador.");
+    add("WebGPU",yesNo(!!navigator.gpu));
+    add("SharedArrayBuffer",yesNo(typeof SharedArrayBuffer!=="undefined"),"Pode exigir políticas de isolamento específicas.");
+    add("Gamepad API",yesNo(!!navigator.getGamepads));
+    add("Armazenamento persistente",yesNo(!!navigator.storage&&!!navigator.storage.persist));
+    add("Tela",screen.width+" × "+screen.height+"; DPR "+(devicePixelRatio||1));
+    add("Cookies habilitados",yesNo(navigator.cookieEnabled));
+    if(navigator.getGamepads){
+      const pads=[...navigator.getGamepads()].filter(Boolean);
+      $("gamepad").textContent=pads.length?pads.map((p,i)=>"Controle "+(i+1)+": "+p.id+" — "+p.buttons.length+" botões, "+p.axes.length+" eixos").join("\n"):"Nenhum controle detectado nesta leitura. Pressione um botão e tente novamente.";
+      report.push("Controles: "+$("gamepad").textContent);
+    }else{$("gamepad").textContent="Gamepad API não disponível.";}
+    const b=await benchmark();
+    $("bench").textContent=b.loops.toLocaleString("pt-BR")+" iterações em "+b.ms+" ms";
+    report.push("Benchmark: "+b.loops+" iterações em "+b.ms+" ms");
+    report.push("Observação: benchmark curto, sensível à carga do sistema e do navegador; não prevê FPS de emuladores.");
+    $("log").textContent=report.join("\n");
+    $("copy").disabled=false;
+  }
+  $("scan").addEventListener("click",scan);
+  $("copy").addEventListener("click",async()=>{
+    const text="XBOX LAB — RELATÓRIO\n"+new Date().toLocaleString("pt-BR")+"\n\n"+report.join("\n");
+    try{await navigator.clipboard.writeText(text);$("copy").textContent="Relatório copiado";}catch(e){$("log").textContent+="\n\nNão foi possível copiar automaticamente. Selecione o relatório e copie manualmente.";}
+  });
+  window.addEventListener("gamepadconnected",e=>{$("gamepad").textContent="Controle conectado: "+e.gamepad.id;});
+})();
+</script>
+</body>
+</html>
