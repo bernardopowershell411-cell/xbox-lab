@@ -4,474 +4,428 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>XBOX LAB 0.3</title>
-
+<title>XBOX LAB 0.4</title>
 <style>
 *{box-sizing:border-box}
-body{
-  margin:0;
-  padding:20px;
-  background:#0b1220;
-  color:#f1f5f9;
-  font-family:Arial,Helvetica,sans-serif;
-}
-main{max-width:1000px;margin:auto}
-h1{color:#65df92;font-size:32px}
-h2{font-size:20px}
-.card{
-  background:#172235;
-  border:1px solid #34445b;
-  border-radius:12px;
-  padding:16px;
-  margin:15px 0;
-}
-button{
-  background:#16834c;
-  color:white;
-  border:0;
-  padding:13px 16px;
-  border-radius:8px;
-  font-weight:bold;
-  margin:5px 3px;
-  cursor:pointer;
-}
-.secondary{background:#354761}
-.output{
-  background:#080e18;
-  padding:12px;
-  border-radius:8px;
-  white-space:pre-wrap;
-  overflow-wrap:anywhere;
-  font-family:Consolas,monospace;
-  font-size:14px;
-  min-height:40px;
-}
-.note{color:#b5c4d8;line-height:1.5}
+body{margin:0;padding:18px;background:#10141c;color:#edf2f7;font:15px Arial,sans-serif}
+main{max-width:900px;margin:auto}
+h1{color:#70e69a;margin-bottom:5px}
+h2{font-size:18px;color:#70e69a}
+p,.muted{color:#aeb9c8}
+.card{background:#1b2431;border:1px solid #344256;border-radius:10px;padding:15px;margin:14px 0}
+button{background:#16834b;color:white;border:0;border-radius:7px;padding:12px 16px;font-weight:bold;margin:5px 5px 5px 0;cursor:pointer}
+button:disabled{opacity:.45}
+.secondary{background:#39485d}
+canvas{width:100%;height:280px;background:#05080d;border-radius:8px;display:block}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#080c12;padding:12px;border-radius:8px;font-size:13px;color:#c9f7d6}
+.metric{font-size:27px;font-weight:bold;color:#70e69a}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.metricbox{background:#101722;padding:12px;border-radius:8px}
+.small{font-size:12px;color:#aeb9c8}
 </style>
 </head>
-
 <body>
 <main>
-
-<h1>🎮 XBOX LAB 0.3</h1>
-
-<p class="note">
-Diagnóstico experimental do navegador Edge no Xbox One S.
-Não instala programas e não modifica o console.
-</p>
+<h1>XBOX LAB 0.4</h1>
+<p>Diagnóstico gráfico e computacional do navegador</p>
 
 <div class="card">
-<h2>1 — Informações do sistema e navegador</h2>
-<div id="basic" class="output">Carregando...</div>
+<h2>1. Informações do ambiente</h2>
+<div id="info">Aguardando...</div>
+<button onclick="collectInfo()">Atualizar informações</button>
 </div>
 
 <div class="card">
-<h2>2 — Teste WebGL 2</h2>
-<p class="note">Consulta renderizador, fabricante e limites gráficos disponibilizados pelo navegador.</p>
-<button onclick="testWebGL()">TESTAR WEBGL 2</button>
-<div id="gl" class="output">Aguardando teste...</div>
+<h2>2. Renderização 3D — WebGL 2</h2>
+<p>Uma cena 3D será renderizada continuamente durante 60 segundos.</p>
+<canvas id="screen" width="800" height="450"></canvas>
+<div class="grid">
+<div class="metricbox">FPS atual<div class="metric" id="fps">--</div></div>
+<div class="metricbox">FPS médio<div class="metric" id="avg">--</div></div>
+<div class="metricbox">FPS mínimo<div class="metric" id="min">--</div></div>
+<div class="metricbox">FPS máximo<div class="metric" id="max">--</div></div>
+<div class="metricbox">Quadros lentos<div class="metric" id="slow">--</div></div>
+<div class="metricbox">Tempo restante<div class="metric" id="remaining">60 s</div></div>
+</div>
+<p id="graphicsStatus">Teste ainda não iniciado.</p>
+<button id="startGraphics" onclick="startGraphicsTest()">Iniciar teste gráfico (60 s)</button>
+<button id="stopGraphics" class="secondary" onclick="stopGraphicsTest()" disabled>Parar teste</button>
 </div>
 
 <div class="card">
-<h2>3 — Teste WebGPU</h2>
-<p class="note">Verifica a API, tenta obter adaptador e criar dispositivo.</p>
-<button onclick="testWebGPU()">TESTAR WEBGPU</button>
-<div id="gpu" class="output">Aguardando teste...</div>
+<h2>3. Memória disponível ao navegador</h2>
+<div id="memory">Verificando...</div>
+<button onclick="testMemory()">Verificar memória novamente</button>
+<p class="small">A API de memória não é padronizada. O resultado pode não estar disponível ou não representar toda a RAM do console.</p>
 </div>
 
 <div class="card">
-<h2>4 — WebAssembly SIMD</h2>
-<p class="note">Validação de um módulo mínimo contendo instrução SIMD v128.</p>
-<button onclick="testSIMD()">TESTAR SIMD</button>
-<div id="simd" class="output">Aguardando teste...</div>
+<h2>4. Web Workers</h2>
+<p>Verifica se o navegador consegue executar tarefas em uma thread separada.</p>
+<div id="workerResult">Aguardando teste...</div>
+<button onclick="testWorkers()">Testar Web Worker</button>
 </div>
 
 <div class="card">
-<h2>5 — Benchmark matemático</h2>
-<p class="note">
-Multiplicação de matrizes 4×4 durante aproximadamente 1,8 segundo.
-O teste mede processamento JavaScript, não FPS de emulação.
-</p>
-<button onclick="runBenchmark()">EXECUTAR BENCHMARK</button>
-<div id="bench" class="output">Aguardando teste...</div>
+<h2>5. WebAssembly SIMD</h2>
+<div id="simdResult">Aguardando teste...</div>
+<button onclick="testSIMD()">Validar SIMD</button>
 </div>
 
 <div class="card">
-<h2>6 — Teste do controle Xbox</h2>
-<p class="note">
-Conecte o controle. Pressione algum botão antes de iniciar.
-Durante o teste, mova os analógicos e aperte os gatilhos.
-O teste dura 8 segundos.
-</p>
-<button onclick="testController()">TESTAR CONTROLE — 8 SEGUNDOS</button>
-<div id="controller" class="output">Aguardando teste...</div>
+<h2>6. Controle</h2>
+<div id="gamepadResult">Aguardando leitura...</div>
+<button onclick="testGamepad()">Verificar controle</button>
 </div>
 
 <div class="card">
-<h2>7 — Relatório final</h2>
-<button onclick="runAll()">EXECUTAR TESTES AUTOMÁTICOS</button>
-<button class="secondary" onclick="copyReport()">COPIAR RELATÓRIO</button>
-<div id="report" class="output">Os resultados serão reunidos aqui.</div>
+<h2>7. Relatório consolidado</h2>
+<button onclick="generateReport()">Gerar relatório</button>
+<button onclick="copyReport()" class="secondary">Copiar relatório</button>
+<pre id="report">Execute os testes e gere o relatório.</pre>
 </div>
 
-<div class="card">
-<h2>Limitações</h2>
-<p class="note">
-Esta página só acessa recursos expostos pelo navegador. Não consegue
-inspecionar firmware, memória física completa ou desempenho real de
-emuladores. WebGPU sem adaptador não significa necessariamente que
-a GPU física seja incapaz. Benchmark não equivale a desempenho de jogo.
-</p>
-</div>
-
+<p class="small">XBOX LAB 0.4 — Teste executado localmente no navegador. Não modifica firmware, sistema ou configurações do console. FPS medido nesta cena de teste não equivale ao FPS de um emulador.</p>
 </main>
 
 <script>
-"use strict";
+const results = {
+ info:{},
+ graphics:{status:"Não executado"},
+ memory:"Não verificada",
+ workers:"Não executado",
+ simd:"Não executado",
+ gamepad:"Não verificado"
+};
 
-const results = {};
-
-function saveResult(name,value){
-  results[name]=value;
-  updateReport();
+function collectInfo(){
+ const glCanvas=document.createElement("canvas");
+ const gl=glCanvas.getContext("webgl2");
+ const gpu=navigator.gpu?"API presente":"API ausente";
+ results.info={
+  userAgent:navigator.userAgent,
+  platform:navigator.platform,
+  language:navigator.language,
+  cores:navigator.hardwareConcurrency||"Não informado",
+  memory:navigator.deviceMemory? navigator.deviceMemory+" GB estimados":"Não informada",
+  webgl2:!!gl,
+  webgpu:gpu,
+  wasm:typeof WebAssembly!=="undefined",
+  gamepad:!!navigator.getGamepads,
+  sharedArrayBuffer:typeof SharedArrayBuffer!=="undefined",
+  screen:screen.width+" x "+screen.height,
+  pixelRatio:devicePixelRatio
+ };
+ document.getElementById("info").innerHTML=
+  "<pre>"+Object.entries(results.info).map(([k,v])=>k+": "+v).join("\n")+"</pre>";
+ testMemory();
 }
 
-function updateReport(){
-  let text="XBOX LAB 0.3 — RELATÓRIO DE DIAGNÓSTICO\n";
-  text+="Data: "+new Date().toLocaleString("pt-BR")+"\n\n";
-
-  for(const name in results){
-    text+="========== "+name+" ==========\n";
-    text+=results[name]+"\n\n";
-  }
-
-  document.getElementById("report").textContent=text;
-}
-
-function basicInfo(){
-  const canvas=document.createElement("canvas");
-  const gl=canvas.getContext("webgl");
-  const gl2=canvas.getContext("webgl2");
-
-  const info=[
-    "User Agent: "+navigator.userAgent,
-    "Plataforma: "+navigator.platform,
-    "Idioma: "+navigator.language,
-    "Núcleos lógicos declarados: "+(navigator.hardwareConcurrency||"Não informado"),
-    "Memória estimada pelo navegador: "+(navigator.deviceMemory||"Não informada")+" GB",
-    "WebAssembly: "+(typeof WebAssembly!=="undefined"?"Disponível":"Não disponível"),
-    "WebGL: "+(gl?"Disponível":"Não disponível"),
-    "WebGL 2: "+(gl2?"Disponível":"Não disponível"),
-    "WebGPU API: "+(navigator.gpu?"Presente":"Ausente"),
-    "Gamepad API: "+(navigator.getGamepads?"Presente":"Ausente"),
-    "SharedArrayBuffer: "+(typeof SharedArrayBuffer!=="undefined"?"Presente":"Ausente"),
-    "Tela: "+screen.width+" × "+screen.height,
-    "Pixel ratio: "+devicePixelRatio,
-    "Cookies: "+navigator.cookieEnabled
-  ].join("\n");
-
-  document.getElementById("basic").textContent=info;
-  saveResult("INFORMAÇÕES DO NAVEGADOR",info);
-}
-
-function testWebGL(){
-  const canvas=document.createElement("canvas");
-  const gl=canvas.getContext("webgl2");
-
-  if(!gl){
-    const msg="WebGL 2 não foi disponibilizado.";
-    document.getElementById("gl").textContent=msg;
-    saveResult("WEBGL 2",msg);
-    return;
-  }
-
-  const info=[
-    "WebGL 2: DISPONÍVEL",
-    "Versão: "+gl.getParameter(gl.VERSION),
-    "GLSL: "+gl.getParameter(gl.SHADING_LANGUAGE_VERSION),
-    "Fabricante: "+gl.getParameter(gl.VENDOR),
-    "Renderizador: "+gl.getParameter(gl.RENDERER),
-    "Textura máxima: "+gl.getParameter(gl.MAX_TEXTURE_SIZE),
-    "Renderbuffer máximo: "+gl.getParameter(gl.MAX_RENDERBUFFER_SIZE),
-    "Unidades de textura: "+gl.getParameter(gl.MAX_TEXTURE_IMAGE_UNITS),
-    "Atributos de vértice: "+gl.getParameter(gl.MAX_VERTEX_ATTRIBS),
-    "Varying máximo: "+gl.getParameter(gl.MAX_VARYING_VECTORS)
-  ];
-
-  const ext=gl.getExtension("WEBGL_debug_renderer_info");
-
-  if(ext){
-    info.push("Fabricante detalhado: "+
-      gl.getParameter(ext.UNMASKED_VENDOR_WEBGL));
-    info.push("Renderizador detalhado: "+
-      gl.getParameter(ext.UNMASKED_RENDERER_WEBGL));
-  }else{
-    info.push("Informações detalhadas do driver: bloqueadas");
-  }
-
-  const msg=info.join("\n");
-  document.getElementById("gl").textContent=msg;
-  saveResult("WEBGL 2",msg);
-
-  const lose=gl.getExtension("WEBGL_lose_context");
-  if(lose) lose.loseContext();
-}
-
-async function testWebGPU(){
-  const output=document.getElementById("gpu");
-
-  if(!navigator.gpu){
-    const msg="API WebGPU AUSENTE";
-    output.textContent=msg;
-    saveResult("WEBGPU",msg);
-    return;
-  }
-
-  output.textContent="Consultando adaptador...";
-
-  try{
-    const adapter=await navigator.gpu.requestAdapter();
-
-    if(!adapter){
-      const msg="API existe, mas NÃO FOI DISPONIBILIZADO ADAPTADOR.";
-      output.textContent=msg;
-      saveResult("WEBGPU",msg);
-      return;
-    }
-
-    let info=["Adaptador obtido com sucesso."];
-
-    try{
-      const details=await adapter.requestAdapterInfo();
-      info.push("Fabricante: "+(details.vendor||"Não informado"));
-      info.push("Arquitetura: "+(details.architecture||"Não informada"));
-      info.push("Dispositivo: "+(details.device||"Não informado"));
-      info.push("Descrição: "+(details.description||"Não informada"));
-    }catch(e){
-      info.push("Detalhes do adaptador bloqueados.");
-    }
-
-    const limits=adapter.limits;
-
-    info.push("Limite textura 2D: "+limits.maxTextureDimension2D);
-    info.push("Tamanho máximo buffer: "+limits.maxBufferSize);
-    info.push("Buffer storage: "+limits.maxStorageBufferBindingSize);
-
-    try{
-      const device=await adapter.requestDevice();
-      info.push("Dispositivo lógico: CRIADO");
-      device.destroy();
-    }catch(e){
-      info.push("Falha na criação do dispositivo: "+e.message);
-    }
-
-    const msg=info.join("\n");
-    output.textContent=msg;
-    saveResult("WEBGPU",msg);
-
-  }catch(e){
-    const msg="Erro WebGPU: "+e.name+" — "+e.message;
-    output.textContent=msg;
-    saveResult("WEBGPU",msg);
-  }
+function testMemory(){
+ const mem=performance.memory;
+ if(mem){
+  results.memory={
+   usedMB:(mem.usedJSHeapSize/1048576).toFixed(1),
+   totalMB:(mem.totalJSHeapSize/1048576).toFixed(1),
+   limitMB:(mem.jsHeapSizeLimit/1048576).toFixed(1)
+  };
+  document.getElementById("memory").textContent=
+   "Heap usado: "+results.memory.usedMB+" MB | Heap alocado: "+
+   results.memory.totalMB+" MB | Limite informado: "+results.memory.limitMB+" MB";
+ }else{
+  results.memory="API não disponibilizada pelo navegador.";
+  document.getElementById("memory").textContent=results.memory;
+ }
 }
 
 function testSIMD(){
-  /*
-    Módulo WebAssembly mínimo com v128.const.
-    Se validar, o navegador reconhece a instrução SIMD usada neste teste.
-  */
-  const bytes=new Uint8Array([
-    0,97,115,109,1,0,0,0,
-    1,5,1,96,0,1,123,
-    3,2,1,0,
-    10,22,1,20,0,
-    253,12,
-    0,0,0,0,0,0,0,0,
-    0,0,0,0,0,0,0,0,
-    11
-  ]);
-
-  const valid=WebAssembly.validate(bytes);
-
-  const msg=valid
-    ?"WASM SIMD: VALIDADO. O módulo com instrução v128.const passou na validação."
-    :"WASM SIMD: NÃO VALIDADO. O módulo SIMD não passou na validação.";
-
-  document.getElementById("simd").textContent=msg;
-  saveResult("WASM SIMD",msg);
+ const bytes=new Uint8Array([
+  0,97,115,109,1,0,0,0,
+  1,5,1,96,0,1,123,
+  3,2,1,0,
+  10,22,1,20,0,
+  253,12,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+  11
+ ]);
+ const valid=WebAssembly.validate(bytes);
+ results.simd=valid?"SIMD validado":"SIMD não validado";
+ document.getElementById("simdResult").textContent=results.simd;
 }
 
-function runBenchmark(){
-  const start=performance.now();
-  const duration=1800;
-  let count=0;
-  let checksum=0;
-
-  const A=[
-    1.001,2.002,3.003,4.004,
-    5.005,6.006,7.007,8.008,
-    9.009,1.010,2.020,3.030,
-    4.040,5.050,6.060,7.070
-  ];
-
-  const B=[
-    2.01,3.02,4.03,5.04,
-    6.05,7.06,8.07,9.08,
-    1.09,2.10,3.11,4.12,
-    5.13,6.14,7.15,8.16
-  ];
-
-  const C=new Array(16).fill(0);
-
-  while(performance.now()-start<duration){
-
-    for(let row=0;row<4;row++){
-      for(let col=0;col<4;col++){
-        let value=0;
-
-        for(let k=0;k<4;k++){
-          value+=A[row*4+k]*B[k*4+col];
-        }
-
-        C[row*4+col]=value;
-      }
-    }
-
-    checksum+=C[count%16];
-    count++;
-  }
-
-  const elapsed=performance.now()-start;
-
-  const msg=[
-    "Tempo: "+elapsed.toFixed(2)+" ms",
-    "Multiplicações de matrizes 4×4: "+count.toLocaleString("pt-BR"),
-    "Checksum: "+checksum.toFixed(3),
-    "Benchmark JavaScript; não representa FPS de emulador."
-  ].join("\n");
-
-  document.getElementById("bench").textContent=msg;
-  saveResult("BENCHMARK MATEMÁTICO",msg);
+function testWorkers(){
+ const output=document.getElementById("workerResult");
+ if(!window.Worker || !window.Blob || !window.URL.createObjectURL){
+  results.workers="Web Workers não disponíveis";
+  output.textContent=results.workers;
+  return;
+ }
+ output.textContent="Executando tarefa em thread separada...";
+ const source='onmessage=function(){let x=0;for(let i=0;i<20000000;i++){x+=Math.sqrt(i)}postMessage(x)}';
+ let url;
+ try{
+  url=URL.createObjectURL(new Blob([source],{type:"text/javascript"}));
+  const worker=new Worker(url);
+  const timeout=setTimeout(()=>{
+   worker.terminate();
+   results.workers="Tempo limite excedido";
+   output.textContent=results.workers;
+   URL.revokeObjectURL(url);
+  },10000);
+  worker.onmessage=e=>{
+   clearTimeout(timeout);
+   worker.terminate();
+   URL.revokeObjectURL(url);
+   results.workers="Funcionou. Resultado: "+e.data;
+   output.textContent=results.workers;
+  };
+  worker.onerror=()=>{
+   clearTimeout(timeout);
+   worker.terminate();
+   URL.revokeObjectURL(url);
+   results.workers="Erro durante execução";
+   output.textContent=results.workers;
+  };
+  worker.postMessage("start");
+ }catch(e){
+  if(url)URL.revokeObjectURL(url);
+  results.workers="Erro: "+e.message;
+  output.textContent=results.workers;
+ }
 }
 
-function testController(){
-  const output=document.getElementById("controller");
-  const pads=Array.from(navigator.getGamepads?.()||[]).filter(Boolean);
+let glState=null;
+let animationId=null;
+let running=false;
+let frameTimes=[];
+let secondCounts=[];
+let slowFrames=0;
+let startTime=0;
+let lastTime=0;
+let frameCount=0;
+let currentFps=0;
+let minFps=Infinity;
+let maxFps=0;
 
-  if(pads.length===0){
-    const msg="Nenhum controle detectado. Pressione algum botão do controle e tente novamente.";
-    output.textContent=msg;
-    saveResult("CONTROLE",msg);
-    return;
-  }
+function shader(gl,type,source){
+ const s=gl.createShader(type);
+ gl.shaderSource(s,source);
+ gl.compileShader(s);
+ if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))
+  throw new Error(gl.getShaderInfoLog(s));
+ return s;
+}
 
-  const initial=pads.map(p=>({
-    id:p.id,
-    buttons:p.buttons.length,
-    axes:p.axes.length
-  }));
+function setupGraphics(){
+ const canvas=document.getElementById("screen");
+ const gl=canvas.getContext("webgl2",{antialias:true});
+ if(!gl)throw new Error("WebGL 2 indisponível");
+ const vs=`#version 300 es
+ in vec3 position;
+ uniform float angle;
+ uniform float aspect;
+ void main(){
+  float c=cos(angle);float s=sin(angle);
+  vec3 p=position;
+  float x=p.x*c-p.z*s;
+  float z=p.x*s+p.z*c;
+  float y=p.y*cos(angle*0.7)-z*sin(angle*0.7);
+  float zz=p.y*sin(angle*0.7)+z*cos(angle*0.7);
+  float depth=zz+4.0;
+  gl_Position=vec4(x/(depth*aspect),y/depth,0.5/depth,1.0);
+ }`;
+ const fs=`#version 300 es
+ precision highp float;
+ out vec4 color;
+ void main(){
+  color=vec4(0.15,0.85,0.48,1.0);
+ }`;
+ const program=gl.createProgram();
+ gl.attachShader(program,shader(gl,gl.VERTEX_SHADER,vs));
+ gl.attachShader(program,shader(gl,gl.FRAGMENT_SHADER,fs));
+ gl.linkProgram(program);
+ if(!gl.getProgramParameter(program,gl.LINK_STATUS))
+  throw new Error(gl.getProgramInfoLog(program));
+ gl.useProgram(program);
 
-  output.textContent="Teste iniciado por 8 segundos.\nMova os analógicos e pressione botões/gatilhos agora!";
+ const vertices=new Float32Array([
+ -1,-1,-1, 1,-1,-1, 1,1,-1, -1,1,-1,
+ -1,-1,1, 1,-1,1, 1,1,1, -1,1,1
+ ]);
+ const indices=new Uint16Array([
+ 0,1,2,0,2,3, 4,6,5,4,7,6,
+ 0,4,5,0,5,1, 3,2,6,3,6,7,
+ 1,5,6,1,6,2, 0,3,7,0,7,4
+ ]);
+ const vb=gl.createBuffer();
+ gl.bindBuffer(gl.ARRAY_BUFFER,vb);
+ gl.bufferData(gl.ARRAY_BUFFER,vertices,gl.STATIC_DRAW);
+ const ib=gl.createBuffer();
+ gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);
+ gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,indices,gl.STATIC_DRAW);
+ const loc=gl.getAttribLocation(program,"position");
+ gl.enableVertexAttribArray(loc);
+ gl.vertexAttribPointer(loc,3,gl.FLOAT,false,0,0);
+ gl.enable(gl.DEPTH_TEST);
+ gl.enable(gl.CULL_FACE);
+ return {
+  gl,program,
+  angle:gl.getUniformLocation(program,"angle"),
+  aspect:gl.getUniformLocation(program,"aspect")
+ };
+}
 
-  const start=performance.now();
-  const duration=8000;
-  let samples=0;
-  const buttonsObserved=new Set();
-  const axisMin={};
-  const axisMax={};
-  const axisMovement={};
-  let triggerValues={};
+function startGraphicsTest(){
+ if(running)return;
+ try{
+  glState=setupGraphics();
+ }catch(e){
+  document.getElementById("graphicsStatus").textContent="Falha: "+e.message;
+  results.graphics={status:"Falha: "+e.message};
+  return;
+ }
+ running=true;
+ frameTimes=[];
+ secondCounts=[];
+ slowFrames=0;
+ frameCount=0;
+ minFps=Infinity;
+ maxFps=0;
+ currentFps=0;
+ startTime=performance.now();
+ lastTime=startTime;
+ document.getElementById("startGraphics").disabled=true;
+ document.getElementById("stopGraphics").disabled=false;
+ document.getElementById("graphicsStatus").textContent="Teste em andamento...";
+ animationId=requestAnimationFrame(drawFrame);
+}
 
-  function sample(){
-    const current=Array.from(navigator.getGamepads?.()||[]).filter(Boolean);
+function drawFrame(now){
+ if(!running)return;
+ const elapsed=now-startTime;
+ const delta=now-lastTime;
+ lastTime=now;
+ frameCount++;
+ if(delta>0){
+  frameTimes.push(delta);
+  if(delta>33.3)slowFrames++;
+ }
+ if(delta>100){} 
+ const gl=glState.gl;
+ gl.viewport(0,0,gl.canvas.width,gl.canvas.height);
+ gl.clearColor(0.02,0.04,0.07,1);
+ gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+ gl.useProgram(glState.program);
+ gl.uniform1f(glState.angle,elapsed*0.001);
+ gl.uniform1f(glState.aspect,gl.canvas.width/gl.canvas.height);
+ gl.drawElements(gl.TRIANGLES,36,gl.UNSIGNED_SHORT,0);
 
-    current.forEach(p=>{
-      p.buttons.forEach((b,i)=>{
-        if(b.pressed||b.value>0.15){
-          buttonsObserved.add(i);
-        }
-      });
+ if(elapsed>=1000 && Math.floor(elapsed/1000)>secondCounts.length){
+  const seconds=Math.floor(elapsed/1000);
+  const previous=secondCounts.reduce((a,b)=>a+b,0);
+  const count=frameCount-previous;
+  secondCounts.push(count);
+  currentFps=count;
+  minFps=Math.min(minFps,count);
+  maxFps=Math.max(maxFps,count);
+  document.getElementById("fps").textContent=count;
+  document.getElementById("min").textContent=minFps;
+  document.getElementById("max").textContent=maxFps;
+ }
+ const avg=elapsed>0?frameCount/(elapsed/1000):0;
+ document.getElementById("avg").textContent=avg.toFixed(1);
+ document.getElementById("slow").textContent=slowFrames;
+ document.getElementById("remaining").textContent=Math.max(0,Math.ceil(60-elapsed/1000))+" s";
 
-      p.axes.forEach((v,i)=>{
-        if(axisMin[i]===undefined){
-          axisMin[i]=v;
-          axisMax[i]=v;
-        }
+ if(elapsed>=60000){
+  finishGraphicsTest("Concluído");
+  return;
+ }
+ animationId=requestAnimationFrame(drawFrame);
+}
 
-        axisMin[i]=Math.min(axisMin[i],v);
-        axisMax[i]=Math.max(axisMax[i],v);
+function finishGraphicsTest(status){
+ running=false;
+ if(animationId)cancelAnimationFrame(animationId);
+ const elapsed=(performance.now()-startTime)/1000;
+ const avg=elapsed>0?frameCount/elapsed:0;
+ results.graphics={
+  status,
+  duration:elapsed.toFixed(2)+" s",
+  frames:frameCount,
+  averageFPS:avg.toFixed(2),
+  minFPS:minFps===Infinity?"Não medido":minFps,
+  maxFPS:maxFps,
+  slowFrames,
+  averageFrameMs:frameTimes.length?
+   (frameTimes.reduce((a,b)=>a+b,0)/frameTimes.length).toFixed(2):"N/A"
+ };
+ document.getElementById("avg").textContent=avg.toFixed(1);
+ document.getElementById("graphicsStatus").textContent=
+  status+" — "+avg.toFixed(1)+" FPS médio.";
+ document.getElementById("startGraphics").disabled=false;
+ document.getElementById("stopGraphics").disabled=true;
+}
 
-        if(Math.abs(axisMax[i]-axisMin[i])>0.15){
-          axisMovement[i]=true;
-        }
-      });
+function stopGraphicsTest(){
+ if(running)finishGraphicsTest("Interrompido pelo usuário");
+}
 
-      triggerValues[p.id]=p.buttons
-        .map((b,i)=>({index:i,value:b.value}))
-        .filter(b=>b.value>0.05);
-    });
+function testGamepad(){
+ const pads=navigator.getGamepads?navigator.getGamepads():[];
+ const found=Array.from(pads).filter(Boolean);
+ if(!found.length){
+  results.gamepad="Nenhum controle detectado. Pressione um botão e tente novamente.";
+ }else{
+  results.gamepad=found.map(p=>
+   p.id+" | "+p.buttons.length+" botões | "+p.axes.length+" eixos"
+  ).join("\n");
+ }
+ document.getElementById("gamepadResult").textContent=results.gamepad;
+}
 
-    samples++;
-
-    if(performance.now()-start<duration){
-      requestAnimationFrame(sample);
-    }else{
-      const axisLines=[];
-
-      for(let i=0;i<Object.keys(axisMin).length;i++){
-        axisLines.push(
-          "Eixo "+i+": mínimo "+axisMin[i].toFixed(2)+
-          " | máximo "+axisMax[i].toFixed(2)+
-          " | movimento detectado: "+(axisMovement[i]?"SIM":"NÃO")
-        );
-      }
-
-      const msg=[
-        "Controle(s):",
-        ...initial.map(p=>p.id+
-          " | "+p.buttons+" botões | "+p.axes+" eixos"),
-        "Amostras: "+samples,
-        "Botões acionados observados: "+
-          (buttonsObserved.size?[...buttonsObserved].sort((a,b)=>a-b).join(", "):"nenhum"),
-        "Leitura de eixos:",
-        ...axisLines,
-        "Gatilhos/botões analógicos observados:",
-        JSON.stringify(triggerValues,null,2),
-        "Nota: os índices dos botões dependem do mapeamento do navegador."
-      ].join("\n");
-
-      output.textContent=msg;
-      saveResult("CONTROLE",msg);
-    }
-  }
-
-  requestAnimationFrame(sample);
+function generateReport(){
+ collectInfo();
+ testMemory();
+ testGamepad();
+ const report=[
+ "XBOX LAB 0.4 — RELATÓRIO DE DIAGNÓSTICO",
+ "Data: "+new Date().toLocaleString("pt-BR"),
+ "",
+ "INFORMAÇÕES DO NAVEGADOR",
+ JSON.stringify(results.info,null,2),
+ "",
+ "TESTE GRÁFICO WEBGL 2",
+ JSON.stringify(results.graphics,null,2),
+ "",
+ "MEMÓRIA",
+ typeof results.memory==="object"?JSON.stringify(results.memory,null,2):results.memory,
+ "",
+ "WEB WORKERS",
+ results.workers,
+ "",
+ "WEBASSEMBLY SIMD",
+ results.simd,
+ "",
+ "CONTROLE",
+ results.gamepad,
+ "",
+ "OBSERVAÇÃO: FPS desta cena não representa FPS de emulador."
+ ].join("\n");
+ document.getElementById("report").textContent=report;
 }
 
 async function copyReport(){
-  const text=document.getElementById("report").textContent;
-
-  try{
-    await navigator.clipboard.writeText(text);
-    alert("Relatório copiado!");
-  }catch(e){
-    alert("A cópia automática foi bloqueada pelo navegador. Selecione o texto do relatório e copie manualmente.");
-  }
+ const report=document.getElementById("report").textContent;
+ try{
+  await navigator.clipboard.writeText(report);
+  alert("Relatório copiado.");
+ }catch(e){
+  alert("Não foi possível copiar. Selecione o texto do relatório e copie manualmente.");
+ }
 }
 
-async function runAll(){
-  basicInfo();
-  testWebGL();
-  testSIMD();
-  runBenchmark();
-  await testWebGPU();
-
-  alert("Testes automáticos concluídos. O controle deve ser testado separadamente.");
-}
-
-basicInfo();
+collectInfo();
+testSIMD();
 </script>
-
 </body>
 </html>
