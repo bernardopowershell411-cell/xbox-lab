@@ -1,203 +1,477 @@
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta charset="utf-8">
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#07130d">
-<title>XBOX LAB 0.2 — Diagnóstico do navegador</title>
+<title>XBOX LAB 0.3</title>
+
 <style>
-:root{color-scheme:dark;--bg:#07130d;--panel:#102219;--line:#244331;--green:#75d69a;--muted:#a9b9ae;--white:#f2f7f3;--yellow:#f0c66b}
 *{box-sizing:border-box}
-body{margin:0;background:radial-gradient(circle at top,#173b27 0,#07130d 48%);color:var(--white);font:16px/1.5 system-ui,Segoe UI,Arial,sans-serif}
-main{max-width:900px;margin:auto;padding:24px 16px 50px}
-header{padding:18px 0 12px}
-.kicker{color:var(--green);font-weight:800;letter-spacing:.14em;font-size:.78rem}
-h1{font-size:clamp(2rem,7vw,3.4rem);line-height:1.05;margin:.35rem 0}
-.sub{color:var(--muted);max-width:680px}
-.panel{background:rgba(16,34,25,.94);border:1px solid var(--line);border-radius:16px;padding:18px;margin:16px 0;box-shadow:0 12px 32px #0003}
-h2{font-size:1.15rem;margin:0 0 12px}
-button{background:var(--green);color:#062010;border:0;border-radius:10px;padding:13px 18px;font-weight:800;font-size:1rem;cursor:pointer}
-button.secondary{background:#1b3527;color:var(--white);border:1px solid #42634e}
-button:disabled{opacity:.55;cursor:wait}
-.actions{display:flex;gap:10px;flex-wrap:wrap}
-.status{color:var(--muted);font-size:.9rem;margin-top:10px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
-.result{background:#0a1910;border:1px solid var(--line);border-radius:10px;padding:12px;min-height:86px}
-.result b{display:block;color:var(--green);font-size:.8rem;letter-spacing:.04em;margin-bottom:5px}
-.result span{overflow-wrap:anywhere}
-.good{color:#8be0a7}.warn{color:var(--yellow)}.bad{color:#ff9b91}
-pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#061009;border:1px solid var(--line);padding:14px;border-radius:10px;font:13px/1.5 ui-monospace,Consolas,monospace;min-height:120px}
-small,.note{color:var(--muted)}
-footer{color:var(--muted);font-size:.85rem;padding:12px 2px}
+body{
+  margin:0;
+  padding:20px;
+  background:#0b1220;
+  color:#f1f5f9;
+  font-family:Arial,Helvetica,sans-serif;
+}
+main{max-width:1000px;margin:auto}
+h1{color:#65df92;font-size:32px}
+h2{font-size:20px}
+.card{
+  background:#172235;
+  border:1px solid #34445b;
+  border-radius:12px;
+  padding:16px;
+  margin:15px 0;
+}
+button{
+  background:#16834c;
+  color:white;
+  border:0;
+  padding:13px 16px;
+  border-radius:8px;
+  font-weight:bold;
+  margin:5px 3px;
+  cursor:pointer;
+}
+.secondary{background:#354761}
+.output{
+  background:#080e18;
+  padding:12px;
+  border-radius:8px;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+  font-family:Consolas,monospace;
+  font-size:14px;
+  min-height:40px;
+}
+.note{color:#b5c4d8;line-height:1.5}
 </style>
 </head>
+
 <body>
 <main>
-<header>
-<div class="kicker">LABORATÓRIO DE COMPATIBILIDADE • VERSÃO 0.2</div>
-<h1>XBOX LAB</h1>
-<p class="sub">Testes do que o navegador consegue expor a uma página web. Esta página não desbloqueia o console, não instala aplicativos e não altera firmware.</p>
-</header>
 
-<section class="panel">
-<h2>Executar diagnóstico avançado</h2>
-<p class="note">O teste WebGPU pode levar alguns segundos. O benchmark executa cálculos por períodos curtos; se o navegador ficar lento, aguarde ou feche a aba.</p>
-<div class="actions">
-<button id="run">Executar testes</button>
-<button id="copy" class="secondary" disabled>Copiar relatório</button>
+<h1>🎮 XBOX LAB 0.3</h1>
+
+<p class="note">
+Diagnóstico experimental do navegador Edge no Xbox One S.
+Não instala programas e não modifica o console.
+</p>
+
+<div class="card">
+<h2>1 — Informações do sistema e navegador</h2>
+<div id="basic" class="output">Carregando...</div>
 </div>
-<div id="status" class="status" role="status">Aguardando execução.</div>
-</section>
 
-<section class="panel">
-<h2>Resultados</h2>
-<div id="cards" class="grid">
-<div class="result"><b>WEBGPU</b><span>Aguardando teste</span></div>
-<div class="result"><b>WASM SIMD</b><span>Aguardando teste</span></div>
-<div class="result"><b>PROCESSAMENTO</b><span>Aguardando teste</span></div>
-<div class="result"><b>CONTROLE</b><span>Aguardando teste</span></div>
+<div class="card">
+<h2>2 — Teste WebGL 2</h2>
+<p class="note">Consulta renderizador, fabricante e limites gráficos disponibilizados pelo navegador.</p>
+<button onclick="testWebGL()">TESTAR WEBGL 2</button>
+<div id="gl" class="output">Aguardando teste...</div>
 </div>
-</section>
 
-<section class="panel">
-<h2>Relatório completo</h2>
-<pre id="report">Execute os testes para gerar o relatório.</pre>
-<p class="note">O relatório é gerado localmente no navegador. Nada é enviado automaticamente ao GitHub ou a qualquer servidor.</p>
-</section>
-<footer>XBOX LAB 0.2 • Diagnóstico experimental • Não é ferramenta de jailbreak.</footer>
+<div class="card">
+<h2>3 — Teste WebGPU</h2>
+<p class="note">Verifica a API, tenta obter adaptador e criar dispositivo.</p>
+<button onclick="testWebGPU()">TESTAR WEBGPU</button>
+<div id="gpu" class="output">Aguardando teste...</div>
+</div>
+
+<div class="card">
+<h2>4 — WebAssembly SIMD</h2>
+<p class="note">Validação de um módulo mínimo contendo instrução SIMD v128.</p>
+<button onclick="testSIMD()">TESTAR SIMD</button>
+<div id="simd" class="output">Aguardando teste...</div>
+</div>
+
+<div class="card">
+<h2>5 — Benchmark matemático</h2>
+<p class="note">
+Multiplicação de matrizes 4×4 durante aproximadamente 1,8 segundo.
+O teste mede processamento JavaScript, não FPS de emulação.
+</p>
+<button onclick="runBenchmark()">EXECUTAR BENCHMARK</button>
+<div id="bench" class="output">Aguardando teste...</div>
+</div>
+
+<div class="card">
+<h2>6 — Teste do controle Xbox</h2>
+<p class="note">
+Conecte o controle. Pressione algum botão antes de iniciar.
+Durante o teste, mova os analógicos e aperte os gatilhos.
+O teste dura 8 segundos.
+</p>
+<button onclick="testController()">TESTAR CONTROLE — 8 SEGUNDOS</button>
+<div id="controller" class="output">Aguardando teste...</div>
+</div>
+
+<div class="card">
+<h2>7 — Relatório final</h2>
+<button onclick="runAll()">EXECUTAR TESTES AUTOMÁTICOS</button>
+<button class="secondary" onclick="copyReport()">COPIAR RELATÓRIO</button>
+<div id="report" class="output">Os resultados serão reunidos aqui.</div>
+</div>
+
+<div class="card">
+<h2>Limitações</h2>
+<p class="note">
+Esta página só acessa recursos expostos pelo navegador. Não consegue
+inspecionar firmware, memória física completa ou desempenho real de
+emuladores. WebGPU sem adaptador não significa necessariamente que
+a GPU física seja incapaz. Benchmark não equivale a desempenho de jogo.
+</p>
+</div>
+
 </main>
+
 <script>
 "use strict";
-const $ = id => document.getElementById(id);
-let lastReport = "";
-let gamepadSeen = false;
 
-function setCards(items){
-  $("cards").innerHTML = items.map(([name,value,cls=""]) =>
-    `<div class="result"><b>${escapeHtml(name)}</b><span class="${cls}">${escapeHtml(value)}</span></div>`
-  ).join("");
+const results = {};
+
+function saveResult(name,value){
+  results[name]=value;
+  updateReport();
 }
-function escapeHtml(s){
-  return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+function updateReport(){
+  let text="XBOX LAB 0.3 — RELATÓRIO DE DIAGNÓSTICO\n";
+  text+="Data: "+new Date().toLocaleString("pt-BR")+"\n\n";
+
+  for(const name in results){
+    text+="========== "+name+" ==========\n";
+    text+=results[name]+"\n\n";
+  }
+
+  document.getElementById("report").textContent=text;
 }
-function wasmSimd(){
-  if(!("WebAssembly" in window)) return false;
-  // Módulo mínimo que usa a instrução SIMD i8x16.splat.
-  const bytes = new Uint8Array([0,97,115,109,1,0,0,0,1,5,1,96,0,1,123,3,2,1,0,10,10,1,8,0,65,0,253,15,11]);
-  try { return WebAssembly.validate(bytes); } catch(e) { return false; }
+
+function basicInfo(){
+  const canvas=document.createElement("canvas");
+  const gl=canvas.getContext("webgl");
+  const gl2=canvas.getContext("webgl2");
+
+  const info=[
+    "User Agent: "+navigator.userAgent,
+    "Plataforma: "+navigator.platform,
+    "Idioma: "+navigator.language,
+    "Núcleos lógicos declarados: "+(navigator.hardwareConcurrency||"Não informado"),
+    "Memória estimada pelo navegador: "+(navigator.deviceMemory||"Não informada")+" GB",
+    "WebAssembly: "+(typeof WebAssembly!=="undefined"?"Disponível":"Não disponível"),
+    "WebGL: "+(gl?"Disponível":"Não disponível"),
+    "WebGL 2: "+(gl2?"Disponível":"Não disponível"),
+    "WebGPU API: "+(navigator.gpu?"Presente":"Ausente"),
+    "Gamepad API: "+(navigator.getGamepads?"Presente":"Ausente"),
+    "SharedArrayBuffer: "+(typeof SharedArrayBuffer!=="undefined"?"Presente":"Ausente"),
+    "Tela: "+screen.width+" × "+screen.height,
+    "Pixel ratio: "+devicePixelRatio,
+    "Cookies: "+navigator.cookieEnabled
+  ].join("\n");
+
+  document.getElementById("basic").textContent=info;
+  saveResult("INFORMAÇÕES DO NAVEGADOR",info);
 }
+
+function testWebGL(){
+  const canvas=document.createElement("canvas");
+  const gl=canvas.getContext("webgl2");
+
+  if(!gl){
+    const msg="WebGL 2 não foi disponibilizado.";
+    document.getElementById("gl").textContent=msg;
+    saveResult("WEBGL 2",msg);
+    return;
+  }
+
+  const info=[
+    "WebGL 2: DISPONÍVEL",
+    "Versão: "+gl.getParameter(gl.VERSION),
+    "GLSL: "+gl.getParameter(gl.SHADING_LANGUAGE_VERSION),
+    "Fabricante: "+gl.getParameter(gl.VENDOR),
+    "Renderizador: "+gl.getParameter(gl.RENDERER),
+    "Textura máxima: "+gl.getParameter(gl.MAX_TEXTURE_SIZE),
+    "Renderbuffer máximo: "+gl.getParameter(gl.MAX_RENDERBUFFER_SIZE),
+    "Unidades de textura: "+gl.getParameter(gl.MAX_TEXTURE_IMAGE_UNITS),
+    "Atributos de vértice: "+gl.getParameter(gl.MAX_VERTEX_ATTRIBS),
+    "Varying máximo: "+gl.getParameter(gl.MAX_VARYING_VECTORS)
+  ];
+
+  const ext=gl.getExtension("WEBGL_debug_renderer_info");
+
+  if(ext){
+    info.push("Fabricante detalhado: "+
+      gl.getParameter(ext.UNMASKED_VENDOR_WEBGL));
+    info.push("Renderizador detalhado: "+
+      gl.getParameter(ext.UNMASKED_RENDERER_WEBGL));
+  }else{
+    info.push("Informações detalhadas do driver: bloqueadas");
+  }
+
+  const msg=info.join("\n");
+  document.getElementById("gl").textContent=msg;
+  saveResult("WEBGL 2",msg);
+
+  const lose=gl.getExtension("WEBGL_lose_context");
+  if(lose) lose.loseContext();
+}
+
 async function testWebGPU(){
-  if(!("gpu" in navigator)) return {status:"API não exposta",details:"navigator.gpu não está disponível."};
+  const output=document.getElementById("gpu");
+
+  if(!navigator.gpu){
+    const msg="API WebGPU AUSENTE";
+    output.textContent=msg;
+    saveResult("WEBGPU",msg);
+    return;
+  }
+
+  output.textContent="Consultando adaptador...";
+
   try{
-    const adapter = await navigator.gpu.requestAdapter();
-    if(!adapter) return {status:"API existe, sem adaptador",details:"requestAdapter() não retornou adaptador."};
-    let info = "Informações do adaptador não expostas pelo navegador.";
+    const adapter=await navigator.gpu.requestAdapter();
+
+    if(!adapter){
+      const msg="API existe, mas NÃO FOI DISPONIBILIZADO ADAPTADOR.";
+      output.textContent=msg;
+      saveResult("WEBGPU",msg);
+      return;
+    }
+
+    let info=["Adaptador obtido com sucesso."];
+
     try{
-      if(adapter.info){
-        const i=adapter.info;
-        info = [i.vendor,i.architecture,i.device,i.description].filter(Boolean).join(" | ") || info;
-      } else if(typeof adapter.requestAdapterInfo === "function"){
-        const i=await adapter.requestAdapterInfo();
-        info=[i.vendor,i.architecture,i.device,i.description].filter(Boolean).join(" | ") || info;
-      }
-    }catch(e){info="Adaptador obtido; detalhes bloqueados: "+e.message;}
-    const limits = adapter.limits || {};
-    const wanted = ["maxTextureDimension2D","maxBufferSize","maxStorageBufferBindingSize","maxComputeWorkgroupSizeX","maxComputeInvocationsPerWorkgroup"];
-    const limitText = wanted.filter(k=>limits[k]!==undefined).map(k=>`${k}=${limits[k]}`).join("; ");
-    let deviceResult="Dispositivo não solicitado";
+      const details=await adapter.requestAdapterInfo();
+      info.push("Fabricante: "+(details.vendor||"Não informado"));
+      info.push("Arquitetura: "+(details.architecture||"Não informada"));
+      info.push("Dispositivo: "+(details.device||"Não informado"));
+      info.push("Descrição: "+(details.description||"Não informada"));
+    }catch(e){
+      info.push("Detalhes do adaptador bloqueados.");
+    }
+
+    const limits=adapter.limits;
+
+    info.push("Limite textura 2D: "+limits.maxTextureDimension2D);
+    info.push("Tamanho máximo buffer: "+limits.maxBufferSize);
+    info.push("Buffer storage: "+limits.maxStorageBufferBindingSize);
+
     try{
       const device=await adapter.requestDevice();
-      deviceResult=device?"requestDevice() funcionou; dispositivo criado.":"requestDevice() não criou dispositivo.";
+      info.push("Dispositivo lógico: CRIADO");
       device.destroy();
-    }catch(e){deviceResult="Falha ao criar dispositivo: "+e.message;}
-    return {status:"Adaptador obtido",details:[info,limitText,deviceResult].filter(Boolean).join("\n")};
-  }catch(e){return {status:"Falha na inicialização",details:e.name+": "+e.message};}
-}
-function benchmark(ms){
-  const end=performance.now()+ms;
-  let x=0x12345678, iterations=0;
-  while(performance.now()<end){
-    // Carga inteira simples, reproduzível; não equivale a um emulador.
-    for(let i=0;i<10000;i++){
-      x ^= x << 13; x ^= x >>> 17; x ^= x << 5;
+    }catch(e){
+      info.push("Falha na criação do dispositivo: "+e.message);
     }
-    iterations+=10000;
-  }
-  return {iterations,elapsed:ms,checksum:(x>>>0)};
-}
-function readGamepad(){
-  if(!navigator.getGamepads) return "Gamepad API indisponível";
-  const pads=Array.from(navigator.getGamepads()).filter(Boolean);
-  if(!pads.length) return "Nenhum controle detectado. Pressione um botão e repita o teste.";
-  return pads.map(p=>`Controle ${p.index}: ${p.id || "identificação ocultada"}; ${p.buttons.length} botões; ${p.axes.length} eixos`).join("\n");
-}
-async function run(){
-  $("run").disabled=true; $("copy").disabled=true;
-  $("status").textContent="Executando testes…";
-  const lines=[];
-  const add=(k,v)=>lines.push(`${k}\n${v}`);
-  add("DATA/HORA",new Date().toLocaleString("pt-BR"));
-  add("USER-AGENT",navigator.userAgent);
-  add("PLATAFORMA INFORMADA",navigator.platform||"Não informada");
-  add("IDIOMA",navigator.language||"Não informado");
-  add("NÚCLEOS LÓGICOS",navigator.hardwareConcurrency??"Não exposto");
-  add("MEMÓRIA ESTIMADA (GB)",navigator.deviceMemory??"Não exposta");
-  add("WEBASSEMBLY",("WebAssembly" in window)?"Disponível":"Indisponível");
-  add("WEBASSEMBLY SIMD",wasmSimd()?"Módulo SIMD validado":"Não validado / não suportado");
-  add("WEBGL",(()=>{
-    try{
-      const c=document.createElement("canvas");
-      const gl=c.getContext("webgl2")||c.getContext("webgl");
-      if(!gl)return "Indisponível";
-      const ext=gl.getExtension("WEBGL_debug_renderer_info");
-      const renderer=ext?gl.getParameter(ext.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER);
-      const vendor=ext?gl.getParameter(ext.UNMASKED_VENDOR_WEBGL):gl.getParameter(gl.VENDOR);
-      return `Disponível; ${vendor}; ${renderer}`;
-    }catch(e){return "Erro: "+e.message;}
-  })());
-  const gpu=await testWebGPU();
-  add("WEBGPU",gpu.status+"\n"+gpu.details);
-  add("SHAREDARRAYBUFFER",typeof SharedArrayBuffer!=="undefined"?"Disponível":"Não identificado");
-  add("GAMEPAD API",navigator.getGamepads?"Disponível":"Indisponível");
-  add("CONTROLE",readGamepad());
-  add("ARMAZENAMENTO PERSISTENTE",navigator.storage?.persist?"API disponível":"API não identificada");
-  add("TELA",`${screen.width} x ${screen.height}; DPR ${devicePixelRatio}`);
-  add("COOKIES",navigator.cookieEnabled?"Habilitados":"Desabilitados");
-  $("status").textContent="Executando benchmark curto…";
-  const b1=benchmark(700);
-  $("status").textContent="Executando benchmark mais longo…";
-  const b2=benchmark(1800);
-  add("BENCHMARK A (700 ms)",`${b1.iterations.toLocaleString("pt-BR")} iterações; checksum ${b1.checksum}`);
-  add("BENCHMARK B (1.800 ms)",`${b2.iterations.toLocaleString("pt-BR")} iterações; checksum ${b2.checksum}`);
-  add("OBSERVAÇÃO","Benchmarks comparativos de JavaScript. Não medem diretamente FPS, potência da GPU ou desempenho de emulação.");
-  lastReport="XBOX LAB 0.2 — RELATÓRIO\n\n"+lines.join("\n\n");
-  $("report").textContent=lastReport;
-  const control=readGamepad();
-  setCards([
-    ["WEBGPU",gpu.status,gpu.status==="Adaptador obtido"?"good":"warn"],
-    ["WASM SIMD",wasmSimd()?"Validado":"Não validado",wasmSimd()?"good":"warn"],
-    ["BENCHMARK 1.800 ms",b2.iterations.toLocaleString("pt-BR")+" iterações",""],
-    ["CONTROLE",control.split("\n")[0],control.startsWith("Controle")?"good":"warn"]
-  ]);
-  $("status").textContent="Testes concluídos. Use “Copiar relatório” para compartilhar os resultados.";
-  $("copy").disabled=false; $("run").disabled=false;
-}
-$("run").addEventListener("click",()=>run().catch(e=>{
-  $("status").textContent="Ocorreu um erro: "+e.message;
-  $("run").disabled=false;
-}));
-$("copy").addEventListener("click",async()=>{
-  try{
-    await navigator.clipboard.writeText(lastReport);
-    $("status").textContent="Relatório copiado para a área de transferência do navegador.";
+
+    const msg=info.join("\n");
+    output.textContent=msg;
+    saveResult("WEBGPU",msg);
+
   }catch(e){
-    $("status").textContent="O navegador bloqueou a cópia. Selecione e copie manualmente o texto do relatório.";
+    const msg="Erro WebGPU: "+e.name+" — "+e.message;
+    output.textContent=msg;
+    saveResult("WEBGPU",msg);
   }
-});
-window.addEventListener("gamepadconnected",e=>{
-  gamepadSeen=true;
-  $("status").textContent="Evento de controle detectado: "+(e.gamepad.id||"identificação ocultada")+". Execute novamente os testes.";
-});
+}
+
+function testSIMD(){
+  /*
+    Módulo WebAssembly mínimo com v128.const.
+    Se validar, o navegador reconhece a instrução SIMD usada neste teste.
+  */
+  const bytes=new Uint8Array([
+    0,97,115,109,1,0,0,0,
+    1,5,1,96,0,1,123,
+    3,2,1,0,
+    10,22,1,20,0,
+    253,12,
+    0,0,0,0,0,0,0,0,
+    0,0,0,0,0,0,0,0,
+    11
+  ]);
+
+  const valid=WebAssembly.validate(bytes);
+
+  const msg=valid
+    ?"WASM SIMD: VALIDADO. O módulo com instrução v128.const passou na validação."
+    :"WASM SIMD: NÃO VALIDADO. O módulo SIMD não passou na validação.";
+
+  document.getElementById("simd").textContent=msg;
+  saveResult("WASM SIMD",msg);
+}
+
+function runBenchmark(){
+  const start=performance.now();
+  const duration=1800;
+  let count=0;
+  let checksum=0;
+
+  const A=[
+    1.001,2.002,3.003,4.004,
+    5.005,6.006,7.007,8.008,
+    9.009,1.010,2.020,3.030,
+    4.040,5.050,6.060,7.070
+  ];
+
+  const B=[
+    2.01,3.02,4.03,5.04,
+    6.05,7.06,8.07,9.08,
+    1.09,2.10,3.11,4.12,
+    5.13,6.14,7.15,8.16
+  ];
+
+  const C=new Array(16).fill(0);
+
+  while(performance.now()-start<duration){
+
+    for(let row=0;row<4;row++){
+      for(let col=0;col<4;col++){
+        let value=0;
+
+        for(let k=0;k<4;k++){
+          value+=A[row*4+k]*B[k*4+col];
+        }
+
+        C[row*4+col]=value;
+      }
+    }
+
+    checksum+=C[count%16];
+    count++;
+  }
+
+  const elapsed=performance.now()-start;
+
+  const msg=[
+    "Tempo: "+elapsed.toFixed(2)+" ms",
+    "Multiplicações de matrizes 4×4: "+count.toLocaleString("pt-BR"),
+    "Checksum: "+checksum.toFixed(3),
+    "Benchmark JavaScript; não representa FPS de emulador."
+  ].join("\n");
+
+  document.getElementById("bench").textContent=msg;
+  saveResult("BENCHMARK MATEMÁTICO",msg);
+}
+
+function testController(){
+  const output=document.getElementById("controller");
+  const pads=Array.from(navigator.getGamepads?.()||[]).filter(Boolean);
+
+  if(pads.length===0){
+    const msg="Nenhum controle detectado. Pressione algum botão do controle e tente novamente.";
+    output.textContent=msg;
+    saveResult("CONTROLE",msg);
+    return;
+  }
+
+  const initial=pads.map(p=>({
+    id:p.id,
+    buttons:p.buttons.length,
+    axes:p.axes.length
+  }));
+
+  output.textContent="Teste iniciado por 8 segundos.\nMova os analógicos e pressione botões/gatilhos agora!";
+
+  const start=performance.now();
+  const duration=8000;
+  let samples=0;
+  const buttonsObserved=new Set();
+  const axisMin={};
+  const axisMax={};
+  const axisMovement={};
+  let triggerValues={};
+
+  function sample(){
+    const current=Array.from(navigator.getGamepads?.()||[]).filter(Boolean);
+
+    current.forEach(p=>{
+      p.buttons.forEach((b,i)=>{
+        if(b.pressed||b.value>0.15){
+          buttonsObserved.add(i);
+        }
+      });
+
+      p.axes.forEach((v,i)=>{
+        if(axisMin[i]===undefined){
+          axisMin[i]=v;
+          axisMax[i]=v;
+        }
+
+        axisMin[i]=Math.min(axisMin[i],v);
+        axisMax[i]=Math.max(axisMax[i],v);
+
+        if(Math.abs(axisMax[i]-axisMin[i])>0.15){
+          axisMovement[i]=true;
+        }
+      });
+
+      triggerValues[p.id]=p.buttons
+        .map((b,i)=>({index:i,value:b.value}))
+        .filter(b=>b.value>0.05);
+    });
+
+    samples++;
+
+    if(performance.now()-start<duration){
+      requestAnimationFrame(sample);
+    }else{
+      const axisLines=[];
+
+      for(let i=0;i<Object.keys(axisMin).length;i++){
+        axisLines.push(
+          "Eixo "+i+": mínimo "+axisMin[i].toFixed(2)+
+          " | máximo "+axisMax[i].toFixed(2)+
+          " | movimento detectado: "+(axisMovement[i]?"SIM":"NÃO")
+        );
+      }
+
+      const msg=[
+        "Controle(s):",
+        ...initial.map(p=>p.id+
+          " | "+p.buttons+" botões | "+p.axes+" eixos"),
+        "Amostras: "+samples,
+        "Botões acionados observados: "+
+          (buttonsObserved.size?[...buttonsObserved].sort((a,b)=>a-b).join(", "):"nenhum"),
+        "Leitura de eixos:",
+        ...axisLines,
+        "Gatilhos/botões analógicos observados:",
+        JSON.stringify(triggerValues,null,2),
+        "Nota: os índices dos botões dependem do mapeamento do navegador."
+      ].join("\n");
+
+      output.textContent=msg;
+      saveResult("CONTROLE",msg);
+    }
+  }
+
+  requestAnimationFrame(sample);
+}
+
+async function copyReport(){
+  const text=document.getElementById("report").textContent;
+
+  try{
+    await navigator.clipboard.writeText(text);
+    alert("Relatório copiado!");
+  }catch(e){
+    alert("A cópia automática foi bloqueada pelo navegador. Selecione o texto do relatório e copie manualmente.");
+  }
+}
+
+async function runAll(){
+  basicInfo();
+  testWebGL();
+  testSIMD();
+  runBenchmark();
+  await testWebGPU();
+
+  alert("Testes automáticos concluídos. O controle deve ser testado separadamente.");
+}
+
+basicInfo();
 </script>
+
 </body>
 </html>
